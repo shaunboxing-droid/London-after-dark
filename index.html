@@ -271,10 +271,10 @@ function choices(){
  return '<div class="hub wide"><div class="between"><h2>Choose your view</h2>'+button('tour','Back to walk','pill')+'</div><p class="soft">The same stop in three styles. Tap a design to try it on your walk.</p><div class="catalog">'+modes.map((a,j)=>'<div><div class="sampleName"><b>'+a.toUpperCase()+'</b>'+names[j]+(S.theme===a?' '+icon('check'):'')+'</div><div class="sample" role="button" tabindex="0" data-do="theme'+a+'" aria-label="Use '+names[j]+'" aria-pressed="'+(S.theme===a)+'"><div class="mock" data-look="'+a+'"><div class="badge line">'+icon('brand')+'London After Dark</div>'+poster(1)+'<div class="box"><div class="k">London After Dark</div><p>The Roman wall at Tower Hill.</p></div><div class="primary full">'+icon('check')+'I’m here · Continue</div></div></div></div>').join('')+'</div></div>'
 }
 function audioBlock(){
- return '<div class="player"><div class="between"><span class="k">Narration · '+(S.mode==='mp3'?Math.floor(duration[i]/60)+'m '+num(duration[i]%60)+'s':Math.ceil(D[i].words/140)+' min approx.')+'</span>'+button('audio',icon('audio')+' Audio','subtle')+'</div><div id="playButtons"></div><div id="playerDock" hidden></div><div id="playNote" class="small"></div>'+soundPanel()+'</div>'
+ return '<div class="player"><div class="between"><span class="k">Narration · '+(S.mode==='mp3'?Math.floor(duration[i]/60)+'m '+num(duration[i]%60)+'s':Math.ceil(D[i].words/140)+' min approx.')+'</span>'+button('audio',icon('audio')+' Audio','subtle')+'</div><div id="playButtons"></div><div id="playerDock" hidden></div>'+soundPanel()+'</div>'
 }
 function arrival(){return '<div class="box details"><div class="between"><span class="k">Getting here</span>'+link(maps(i),icon('map')+' Directions')+'</div><p>'+D[i-1].go+'</p>'+vista(i)+'<div id="gps" class="gps line" aria-live="polite"></div><div class="actions">' + button('arrival','I’m here · Continue','primary')+'</div></div>'}
-function reveal(){let a=$('narrative');if(a){a.open=true;a.scrollIntoView({behavior:'smooth',block:'start'})}}
+function reveal(){let a=$('narrative');if(a){a.hidden=false;a.scrollIntoView({behavior:'smooth',block:'start'})}}
 function sheet(){
  const t=D[i],welcome=i===0,end=i===19
  const paragraphs=t.script.split('\n\n')
@@ -285,12 +285,11 @@ function sheet(){
  if(isStop())a+='<div class="collect">'+button("heart",heart(),"pill")+button("photos","Then &amp; Now","pill")+'</div>'+arrival()
  if(end)a+='<div class="stats"><span>'+icon('check')+S.done.length+' of 18 visited</span></div>'
  a+=audioBlock();if(S.mode==='mp3')a+=fieldCredit();if(isStop())a+=gallery();if(i<19)a+=guide()
- a+='<details id="narrative" '+(end?'open':'')+'><summary>'+icon('tour')+(isStop()?'Read the history':'Read the '+(end?'ending':'introduction'))+'</summary><div class="read">'+story+'</div></details>'
+ a+='<div id="narrative" class="read" '+(S.mode==='text'?'':'hidden')+'>'+story+'</div>'
  if(isStop())a+='<section class="box depart"><div class="k line">'+icon('stops')+(i===18?'Last pause':'Next · About '+t.walk+' min on foot')+'</div><h3>'+D[i+1].title+'</h3><p class="directions">'+enc(way)+'</p>'+(i<18?link(maps(i+1),icon('map')+' Walking directions ↗','subtle line'):'')+'<div class="after"><div class="k">'+(i===18?'Before you go':'As you walk')+'</div><p>'+enc(reflection)+'</p></div></section>'
  if(i===1)a+='<details><summary>How the tiles worked</summary>'+paint(1,'paint extra')+'<p class="hint">Illustrative view of Roman construction. The tiles helped tie the outer blocks to the rubble core.</p></details>'
  if(t.sources.length)a+='<details><summary>Sources for this stop</summary><p class="small">Reconstructed scenes are imaginative illustrations. Historical appearances and sightlines may differ.</p>'+t.sources.map((s,n)=>link(s,enc(t.labels[n])+' ↗','subtle source')).join('')+'</details>'
  if(isStop())a+='<div class="between"><button id="visited" class="subtle" data-do="visited">'+(isDone(i)?icon('check')+' Visited':'Mark visited')+'</button><span class="small">Swipe to change pages</span></div>'
- if(welcome)a+='<div class="small">Includes frank accounts of executions, disease and slavery. Keep to public pavements with your dog on a lead. Skip closed gates. After dark some details may be hard to see. Check local signs.</div>'
  if(end)a+='<div class="box"><p>'+t.go+'</p>'+link('https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=Farringdon+Station+London','Farringdon ↗')+' &nbsp; '+link('https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=Barbican+Station+London','Barbican ↗')+'</div>'
  a+='<div class="actions">'+(i?button('prev',icon('left')+' Back'):'')+button(end?'home':'next',end?'Return to welcome':(i===0?'First stop':i===18?'Closing story':'Next page')+' '+icon('right'),'primary')+'</div></div></div>'
  return a.replace('class="pic art1" style="background-size:300% 300%;background-position:0% 0%"></div><span class="stamp">AI reconstruction</span></div><p class="hint">Illustrative','class="pic art3" style="background-position:0% 100%"></div><span class="stamp">AI reconstruction</span></div><p class="hint">Illustrative')
@@ -419,7 +418,7 @@ function media(j){
 
 function picker(){
  const tour=catalogue[0]
- return '<section class="chooser"><div class="crest"><svg viewBox="0 0 54 46" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 43h12M36 43h12M9 42V24a18 18 0 0 1 36 0v18M15 42V24a12 12 0 0 1 24 0v18M6 24h12M36 24h12M3 21h16M35 21h16M23 4h8l-2 10h-4zM11 14l6 4m20 0 6-4M12 28v11m30-11v11"/></svg>Footsteps<br>Through Time</div><div class="between routeTop"><h1>Choose your walk</h1>'+ambienceToggle()+'</div><button data-do="browse" class="cover"><div class="intro"><div class="city">'+icon('pin')+' CITY OF LONDON</div><strong>'+tour.title+'</strong><div class="facts">3 hr <b>·</b> 5.5 km <b>·</b> 18 stops</div></div><span class="go">'+icon('right')+'</span></button><div class="nextbooks">'+catalogue.slice(1).map(t=>'<article class="'+t.id+'"><strong>'+t.title+'</strong><span>Coming soon</span></article>').join('')+'</div><p>Progress, favourites and settings reset when you reload or reopen the tour.</p></section>'
+ return '<section class="chooser"><div class="crest"><svg viewBox="0 0 54 46" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 43h12M36 43h12M9 42V24a18 18 0 0 1 36 0v18M15 42V24a12 12 0 0 1 24 0v18M6 24h12M36 24h12M3 21h16M35 21h16M23 4h8l-2 10h-4zM11 14l6 4m20 0 6-4M12 28v11m30-11v11"/></svg>Footsteps<br>Through Time</div><div class="between routeTop"><h1>Choose your walk</h1></div><button data-do="browse" class="cover"><div class="intro"><div class="city">'+icon('pin')+' CITY OF LONDON</div><strong>'+tour.title+'</strong><div class="facts">3 hr <b>·</b> 5.5 km <b>·</b> 18 stops</div></div><span class="go">'+icon('right')+'</span></button><div class="nextbooks">'+catalogue.slice(1).map(t=>'<article class="'+t.id+'"><strong>'+t.title+'</strong><span>Coming soon</span></article>').join('')+'</div><p>Progress, favourites and settings reset when you reload or reopen the tour.</p></section>'
 }
 function library(){
  const done=S.done.length,finished=done===stops.length,started=S.started||i>0||done||S.times[0],percent=Math.round(100*done/stops.length)
@@ -431,7 +430,7 @@ function library(){
  <div class="facts">3 hr <b>·</b> 5.5 km <b>·</b> 18 stops</div>
  ${started?`<div class="between"><span>${finished?'Walk completed':done+' of 18 stops visited'}</span><span>${percent}%</span></div><div class="progress"><div style="width:${percent}%"></div></div>`:''}
  <div class="launch">${button(finished?'revisit':'enter',icon('play')+(finished?'Revisit walk':started?'Resume walk':'Start walk'),'golden')}${button('map',icon('map')+' Map','viewmap')}</div>
- ${offlinePanel()}<div class="ambientHome">${ambienceToggle()}</div></div></section><div class="shelf"><section id="upcoming"><h2>More walks</h2><div class="nextbooks">${catalogue.filter(x=>x.state==='upcoming').map(x=>`<article class="${x.id}"><strong>${x.title}</strong><span>Coming soon</span></article>`).join('')}</div></section>
+ ${offlinePanel()}</div></section><div class="shelf"><section id="upcoming"><h2>More walks</h2><div class="nextbooks">${catalogue.filter(x=>x.state==='upcoming').map(x=>`<article class="${x.id}"><strong>${x.title}</strong><span>Coming soon</span></article>`).join('')}</div></section>
  <section id="completed"><h2>Completed walks</h2>${finished?button('revisit',icon('check')+' London After Dark '+icon('right'),'line'):'<p>Visit all 18 stops to add London After Dark here.</p>'}</section></div></div>`
 }
 
@@ -484,7 +483,7 @@ function voices(){return say?say.getVoices().filter(v=>v.lang.toLowerCase().star
 function enc(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')}
 function audioSettings(){
  let available=Object.keys(mpLinks).length,vs=voices()
- return '<div class="hub"><div class="between"><h2>Narration</h2>'+button('tour','Back to tour','pill')+'</div><p>Atmosphere stays at 15% during narration. Use the Atmosphere button to mute it. Swiping pauses the current chapter. Device speech resumes from the start of the last paragraph.</p><div class="box"><div class="k">Playback</div>'+['text','device','mp3'].map((m,k)=>'<label class="pick"><input name="mode" value="'+m+'" type="radio" '+(S.mode===m?'checked':'')+(m==='device'&&!say?'disabled':'')+'>'+['Read the story','Use a device voice','Use Adam Stone recordings'][k]+'</label>').join('')+'<div class="soundOptions"><label for="voice">Device voice</label><select id="voice"><option value="">English (UK) default</option>'+vs.map(v=>'<option value="'+enc(v.voiceURI)+'" '+(S.voice===v.voiceURI?'selected':'')+'>'+enc(v.name)+' · '+enc(v.lang)+'</option>').join('')+'</select><label for="speed">Playback speed</label><select id="speed">'+[.8,.9,1,1.1,1.2,1.4,1.6].map(v=>'<option '+(v===S.speed?'selected':'')+' value="'+v+'">'+v+'×</option>').join('')+'</select></div></div><div class="box details"><h3>Recorded chapters</h3><p>Use the offline download on the homepage to save all 20 recordings. You can import numbered MP3s here if you want to replace them on this device.</p><div class="tone">'+available+' custom recording'+(available===1?'':'s')+' saved here</div><label class="primary" for="files">Import replacement MP3s</label><input type="file" id="files" multiple accept="audio/mpeg,.mp3" hidden><p class="hint" id="importStatus">Use 00.mp3 for the welcome, 01.mp3 to 18.mp3 for the stops and 19.mp3 for the ending. Browser storage can be cleared by your phone.</p></div><p class="soft">GPS runs only when enabled. It stays in your browser and may pause if your screen locks. Online maps use external map services. For a quiet walk, choose Read the story.</p></div>'
+ return '<div class="hub"><div class="between"><h2>Narration</h2>'+button('tour','Back to tour','pill')+'</div><p>Atmosphere stays at 15% during narration. Use the Atmosphere button to mute it.</p>'+ambienceToggle()+'<p> Swiping pauses the current chapter. Device speech resumes from the start of the last paragraph.</p><div class="box"><div class="k">Playback</div>'+['text','device','mp3'].map((m,k)=>'<label class="pick"><input name="mode" value="'+m+'" type="radio" '+(S.mode===m?'checked':'')+(m==='device'&&!say?'disabled':'')+'>'+['Read the story','Use a device voice','Use Adam Stone recordings'][k]+'</label>').join('')+'<div class="soundOptions"><label for="voice">Device voice</label><select id="voice"><option value="">English (UK) default</option>'+vs.map(v=>'<option value="'+enc(v.voiceURI)+'" '+(S.voice===v.voiceURI?'selected':'')+'>'+enc(v.name)+' · '+enc(v.lang)+'</option>').join('')+'</select><label for="speed">Playback speed</label><select id="speed">'+[.8,.9,1,1.1,1.2,1.4,1.6].map(v=>'<option '+(v===S.speed?'selected':'')+' value="'+v+'">'+v+'×</option>').join('')+'</select></div></div><div class="box details"><h3>Recorded chapters</h3><p>Use the offline download on the homepage to save all 20 recordings. You can import numbered MP3s here if you want to replace them on this device.</p><div class="tone">'+available+' custom recording'+(available===1?'':'s')+' saved here</div><label class="primary" for="files">Import replacement MP3s</label><input type="file" id="files" multiple accept="audio/mpeg,.mp3" hidden><p class="hint" id="importStatus">Use 00.mp3 for the welcome, 01.mp3 to 18.mp3 for the stops and 19.mp3 for the ending. Browser storage can be cleared by your phone.</p></div><p class="soft">GPS runs only when enabled. It stays in your browser and may pause if your screen locks. Online maps use external map services. For a quiet walk, choose Read the story.</p></div>'
 }
 function saveFile(index,blob){if(mpLinks[index])URL.revokeObjectURL(mpLinks[index]);mpLinks[index]=URL.createObjectURL(blob)}
 
@@ -502,10 +501,8 @@ function updatePlayer(){
  let rec=S.mode==='mp3',start=rec?!!S.times[i]:!!S.speech[i],show=active===i&&rec
  $('playButtons').innerHTML=(S.mode==='text'?button('read',icon('tour')+'Read now','secondary full'):show?'':button('play',icon(reading?'pause':'play')+(reading?'Pause narration':start?'Resume narration':'Play narration'),'primary full'))+((S.mode==='device'&&start||show)?button('restart',icon('reset')+'Start again','subtle'):'')
  $('playerDock').hidden=!show
- if(show){mp.controls=true;$('playerDock').replaceChildren(mp);$('playerDock').style.display='grid';$('playerDock').append(makeSkip())}
- $('playNote').textContent=rec?(mpLinks[i]?'Custom MP3 for this session.':'Adam Stone recording · '+S.speed+'×'):(S.mode==='text'?'Reading mode. Choose Audio for narration.':'Device voice preview · '+S.speed+'×')
+ if(show){mp.controls=true;$('playerDock').replaceChildren(mp);$('playerDock').style.display='grid'}
 }
-function makeSkip(){let d=document.createElement('div');d.className='between';d.innerHTML=button('rewind','−15 seconds','subtle')+button('forward','+15 seconds','subtle');return d}
 function speak(){
  if(!say){toast('Speech unavailable on this device.');reveal();return}
  if(reading){voiceToken++;reading=false;say.cancel();updatePlayer();return}
@@ -721,10 +718,7 @@ function gallery(){
  return '<p class="small">'+(t?'Now':'Then')+' · '+link('https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(files[k]),author+' ↗')+' · '+(lic?link('https://creativecommons.org/licenses/'+lic+'/','CC '+lic.toUpperCase().replace('/',' ')):'Public domain')+'</p>'
  }).join('')+'<small>Wikimedia Commons · resized for display</small></details></details>'
 }
-function soundPanel(){
- if(S.mode!=='mp3')return ''
- return '<div class="soundbar">'+(!mpLinks[i]?'<button class="pill" data-do="cc" aria-pressed="'+S.cc+'">Subtitles</button>':'')+'<button class="pill" data-do="mix" aria-pressed="'+S.cinema+'">Atmosphere</button></div><div id="captions" hidden></div>'
-}
+function soundPanel(){return S.mode==='mp3'?'<div id="captions" hidden></div>':''}
 function captions(){
  const box=$('captions')
  if(!box)return
@@ -870,7 +864,7 @@ function extras(a){
  else if(a==='cc'||a==='mix'){
  if(a==='cc')S.cc=!S.cc
  else{S.cinema=!S.cinema;unlock();soundtrack();document.querySelectorAll('.ambientSwitch').forEach(b=>b.textContent='Atmosphere '+(S.cinema?'on':'off'))}
- document.querySelector('[data-do='+a+']').setAttribute('aria-pressed',a==='cc'?S.cc:S.cinema);captions()
+ document.querySelector('[data-do='+a+']')?.setAttribute('aria-pressed',a==='cc'?S.cc:S.cinema);captions()
  }
  else if(a.startsWith('layer-')){
  let key=a.slice(6)
