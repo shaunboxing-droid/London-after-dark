@@ -119,6 +119,48 @@ body.library{background:#081325;color:#fff9eb}
 .travel>.between svg{width:16px}
 .travel details .between a{min-height:38px;display:flex;align-items:center}
 @media(max-width:355px){.travel>.between svg{display:none}}
+#vector,#overlay{position:absolute;inset:0}
+#vector{visibility:hidden}
+#overlay{pointer-events:none}
+#overlay .dot{pointer-events:auto;color:#ffe1a1;background:#101f36;border:1.5px solid #ffcc71;box-shadow:0 1px 5px #0008}
+#overlay .done{background:#13654a;color:white;border-color:#9fe0bd}
+#overlay .current{background:var(--gold);color:var(--ink);border:2px solid var(--fg);box-shadow:0 0 0 5px #edb95d60,0 2px 6px #0007}
+#overlay line{stroke:var(--gold)}
+#street .maptool{z-index:5;left:8px;top:9px}
+#street .right{right:8px;left:auto}
+#street .maptool button{border:1px solid var(--line);background:var(--card);color:var(--fg);width:36px;height:36px;display:grid;place-items:center}
+#street #depth{font-size:14px}
+#street #follow[aria-pressed=true]{color:var(--ink);background:var(--gold)}
+#street .attr,#street .mapFlag{background:var(--bg);color:var(--fg);font-size:10px;padding:3px 6px}
+#street .mapFlag{right:auto;left:0;top:auto;bottom:0}
+.attr a{color:inherit}
+#street{border:1px solid var(--line)}
+[data-look=a] #tiles,[data-look=a] #base{filter:invert(1) hue-rotate(180deg) brightness(.91) saturate(.6)}
+[data-look=a] #street{background-color:#152136}
+[data-look=a] #base{background:#ede4cd}
+[data-look=b] #tiles,[data-look=b] #vector{filter:sepia(.45)}
+#placeCard,#nearby{color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+#nearby small{color:var(--muted);font-size:12px}
+#nearby strong{font:var(--weight) 21px var(--head)}
+.facilities{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:9px 0 4px}
+.facilities a{display:grid;place-items:center;border-radius:var(--btn);background:var(--bg);border:1px solid var(--line);text-decoration:none;font-weight:600;min-height:43px;font-size:14px}
+#eta{font-size:14px;color:var(--gold)}
+#placeCard h3{margin:4px 0}
+#placeCard .between{margin-top:10px}
+#bubble{background:#268bff;z-index:4;animation:pulseGPS 2s infinite}
+@keyframes pulseGPS{0%{box-shadow:0 0 0 3px #437eff80}100%{box-shadow:0 0 0 16px #437eff00}}
+.bigMap{overflow:hidden}
+.bigMap #street{position:fixed;inset:0;height:100dvh;width:100%;border-radius:0;z-index:100}
+.bigMap #street .maptool{top:calc(15px + env(safe-area-inset-top))}
+.bigMap #street .attr{padding-bottom:calc(3px + env(safe-area-inset-bottom))}
+.bigMap #placeCard{position:fixed;bottom:calc(30px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(92%,460px);z-index:101;box-shadow:0 4px 20px #0005}
+.bigMap #placeCard p,.bigMap #placeCard .k{display:none}
+@media(max-width:820px){.atlasHub h2{font-size:clamp(18px,5.65vw,25px)}.atlasHub>.between .pill{font-size:12px;white-space:nowrap;padding:8px}.atlasHub{gap:10px}#street{height:clamp(350px,45svh,540px)}.mapgrid .mapActions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mapActions .pill{padding:6px 1px;font-size:12px;min-height:40px}#nearby{padding:12px 14px}}
+#placeCard .between{flex-wrap:wrap;gap:10px}
+#placeCard a{font-size:14px;padding-inline:0}
+#placeCard .primary{min-height:42px;padding:8px 14px}
+@media(max-width:390px){#placeCard .primary{font-size:14px;padding-inline:10px}#placeCard a{font-size:13px}}
+.bigMap #street .attr{z-index:8}
 </style></head>
 <body data-look="a"><!--AUDIOPACK--><header><button id="mark" class="line" data-do="browse"></button><button id="soundMenu" aria-label="Narrator and downloads" data-do="audio"></button></header><div class="meter"><b id="meter"></b></div>
 <main id="main"></main><nav id="tabs" aria-label="Guide"></nav><div id="notification" hidden role="status"></div>
@@ -177,7 +219,7 @@ function fitArt(){document.querySelectorAll('.pic').forEach(el=>{let w=el.offset
  el.style.backgroundPosition=((w-tw)/2-fx*tw)+'px '+((h-th)/2-fy*th)+'px'})}
 function rows(){return ids.map(j=>'<button class="listrow '+(i===j?'active':'')+'" data-do="jump'+j+'">'+paint(j,'paint miniArt',false)+'<span><span class="k">'+(j===0?'Welcome':j===19?'Closing':num(j)+' · '+D[j].era)+'</span><strong>'+D[j].title+'</strong><span class="small">'+(isDone(j)?'Visited · ':'')+D[j].place+'</span></span>'+icon(isDone(j)?'check':'right')+'</button>').join('')}
 function choices(){
- return '<div class="hub wide"><div class="between"><h2>Choose your view</h2>'+button('tour','Back to walk','pill')+'</div><p class="soft">The same stop in three styles. Tap a design to try it on your walk.</p><div class="catalog">'+modes.map((a,j)=>'<div><div class="sampleName"><b>'+a.toUpperCase()+'</b>'+names[j]+(S.theme===a?' '+icon('check'):'')+'</div><div class="sample" role="button" tabindex="0" data-do="theme'+a+'" aria-label="Use '+names[j]+'" aria-pressed="'+(S.theme===a)+'"><div class="mock" data-look="'+a+'"><div class="badge line">'+icon('brand')+'London After Dark</div>'+poster(1)+'<div class="box"><div class="k">Look closer</div><p>Count the rows of stone between two bands of red tiles.</p></div><div class="primary full">'+icon('check')+'I’m here · Continue</div></div></div></div>').join('')+'</div></div>'
+ return '<div class="hub wide"><div class="between"><h2>Choose your view</h2>'+button('tour','Back to walk','pill')+'</div><p class="soft">The same stop in three styles. Tap a design to try it on your walk.</p><div class="catalog">'+modes.map((a,j)=>'<div><div class="sampleName"><b>'+a.toUpperCase()+'</b>'+names[j]+(S.theme===a?' '+icon('check'):'')+'</div><div class="sample" role="button" tabindex="0" data-do="theme'+a+'" aria-label="Use '+names[j]+'" aria-pressed="'+(S.theme===a)+'"><div class="mock" data-look="'+a+'"><div class="badge line">'+icon('brand')+'London After Dark</div>'+poster(1)+'<div class="box"><div class="k">London After Dark</div><p>The Roman wall at Tower Hill.</p></div><div class="primary full">'+icon('check')+'I’m here · Continue</div></div></div></div>').join('')+'</div></div>'
 }
 function audioBlock(){
  return '<div class="player"><div class="between"><span class="k">Narration · '+(S.mode==='mp3'?Math.floor(duration[i]/60)+'m '+num(duration[i]%60)+'s':Math.ceil(D[i].words/140)+' min approx.')+'</span>'+button('audio',icon('audio')+' Audio','subtle')+'</div><div id="playButtons"></div><div id="playerDock" hidden></div><div id="playNote" class="small"></div></div>'
@@ -192,9 +234,8 @@ function sheet(){
  let a='<div class="stage">'+poster(i)+'<div class="body">'
  if(welcome)a+='<div class="stats"><span>'+icon('clock')+'About 3 hr</span><span>'+icon('stops')+'5.5 km est.</span><span>'+icon('pin')+'18 stops</span></div><p class="preface">Beneath the streets you are standing on lies another London.</p><p>Journey through 2,000 years of history, from the Roman wall at Tower Hill to the last houses on Cloth Fair.</p>'+button('next','Start the walk '+icon('right'),'primary full')+'<div class="box"><div class="between"><span class="k">Start at Tower Hill</span>'+link(maps(1),icon('map')+' Directions')+'</div><p>'+t.go+'</p></div><div class="navnote">Swipe left to begin. Swipe right to go back.</div>'
  if(isStop())a+=arrival()
- if(end)a+='<p class="preface">Which detail would you have walked past?</p><div class="stats"><span>'+icon('check')+S.done.length+' of 18 visited</span><span>'+icon('eye')+Object.values(S.seen).filter(Boolean).length+' of 36 found</span></div>'
+ if(end)a+='<div class="stats"><span>'+icon('check')+S.done.length+' of 18 visited</span></div>'
  a+=audioBlock();if(i<19)a+=guide()
- if(isStop())a+='<div class="details"><div class="between"><span class="k">Look closer</span>'+link(street(i),'Street View ↗')+'</div>'+t.look.map((c,k)=>'<label class="clue"><input type="checkbox" data-clue="'+i+'-'+k+'" '+(S.seen[i+'-'+k]?'checked':'')+'>'+c+'</label>').join('')+'</div>'
  a+='<details id="narrative" '+(end?'open':'')+'><summary>'+icon('tour')+(isStop()?'Read the history':'Read the '+(end?'ending':'introduction'))+'</summary><div class="read">'+story+'</div></details>'
  if(isStop())a+='<section class="box depart"><div class="k line">'+icon('stops')+(i===18?'Last pause':'Next · About '+t.walk+' min on foot')+'</div><h3>'+D[i+1].title+'</h3><p class="directions">'+enc(way)+'</p>'+(i<18?link(maps(i+1),icon('map')+' Walking directions ↗','subtle line'):'')+'<div class="after"><div class="k">'+(i===18?'Before you go':'As you walk')+'</div><p>'+enc(reflection)+'</p></div></section>'
  if(i===1)a+='<details><summary>How the tiles worked</summary>'+paint(1,'paint extra')+'<p class="hint">Illustrative view of Roman construction. The tiles helped tie the outer blocks to the rubble core.</p></details>'
@@ -239,7 +280,7 @@ async function pack(){
  root.querySelector('main').replaceChildren()
  root.querySelector('nav').replaceChildren()
  root.querySelector('#notification').hidden=true
- root.querySelectorAll('link[rel=manifest]').forEach(n=>n.remove())
+ root.querySelectorAll('link[rel=manifest],link[href*=maplibre],script[src*=maplibre]').forEach(n=>n.remove())
  let [a,b]=root.outerHTML.split('<'+'!--AUDIOPACK-->')
  if(!b)throw Error()
  packLink=URL.createObjectURL(new Blob(['<!doctype html>'+a,...parts,b],{type:'text/html'}))
@@ -295,8 +336,6 @@ function liveInfo(){
  $('arriveBy').textContent=finishTime()
  $('bearing').textContent=!fresh()?(err||(watch===null?'Turn on GPS for live distances.':'Waiting for your location…')):loc.acc>Math.min(rad,30)?'Weak GPS signal. Confirm by sight.':near?'Check the landmark before continuing.':'Next route point · '+compass+' · '+km(dMeters(p,leg.next))
  $('directionWarn').hidden=!(fresh()&&warn&&driftOn)
- for(const a of box.querySelectorAll('[data-amenity]'))a.href='https://www.google.com/maps/search/'+encodeURIComponent(a.dataset.amenity)+'/@'+p.join(',')+',16z'
- $('area').textContent=fresh()?'Search near your position':'Search near '+D[j].title
 }
 function guide(){
  return `<section class="travel" id="travel">
@@ -310,7 +349,6 @@ function guide(){
  <p class="small">Use Adam Stone audio and GPS. Keep the walk open. Two accurate fixes trigger playback at unvisited stops. If your phone blocks it, tap Play. You can always select stops manually.</p>
  <p class="small">Distances follow an approximate route. Use Navigate for walking directions. Finish time includes remaining audio and planned walking, excluding breaks.</p>
  </details>
- <details><summary>${icon('pin')} Toilets &amp; refreshments</summary><p class="small" id="area"></p><div class="between"><a data-amenity="public toilets" target="_blank" rel="noopener">Public toilets ↗</a><a data-amenity="cafes" target="_blank" rel="noopener">Cafés ↗</a><a data-amenity="drinking water fountains" target="_blank" rel="noopener">Water ↗</a></div><p class="small">Opens Google Maps with the displayed search area. Check access and opening hours.</p></details>
  </section>`
 }
 document.addEventListener('change',e=>{
@@ -345,10 +383,11 @@ function library(){
 }
 
 function render(motion=0){
+ unmountAtlas()
  document.body.classList.toggle('library',tab==='browse')
  if(tab==='browse'){document.body.dataset.look='a';main.innerHTML=library();window.scrollTo(0,0);return}
  
- document.body.dataset.look=tab==='map'?'c':tab==='styles'?'plain':S.theme;document.querySelector('[name=theme-color]').content=getComputedStyle(document.body).backgroundColor
+ document.body.dataset.look=tab==='styles'?'plain':S.theme;document.querySelector('[name=theme-color]').content=getComputedStyle(document.body).backgroundColor
  $('mark').innerHTML=icon('left')+'All walks';$('soundMenu').innerHTML=icon('audio');$('meter').style.width=100*(i/19)+'%'
  $('tabs').innerHTML=['tour','map','stops','styles'].map((j,k)=>'<button data-do="'+j+'" aria-pressed="'+(j===tab)+'">'+icon(j)+['Tour','Map','Stops','Styles'][k]+'</button>').join('')
  main.innerHTML=tab==='tour'?sheet():tab==='styles'?choices():tab==='map'?route():tab==='audio'?audioSettings():'<div class="hub"><div class="between"><h2>All stops</h2><span class="small">'+S.done.length+' of 18 visited</span></div><div>'+rows()+'</div>'+button('reset','Reset walk progress','subtle')+'</div>'
@@ -359,10 +398,10 @@ function render(motion=0){
 }
 function openTab(t){tab=t;if(t==='map')focus=Math.min(18,Math.max(1,i));try{history.replaceState(null,'',location.pathname+location.search+(t==='tour'?'':'#'+t))}catch{}render()}
 function jump(j){if(!D[j])return;if(j>0)S.started=true;let old=i;if(j!==old){resetGuide();stopAudio();i=j;ready=false;good=0;oldDistance=null;checkAt=0;checkFix()}tab='tour';try{history.replaceState(null,'',location.pathname+location.search)}catch{}render(j-old)}
-function geo(){if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null;autoWalk=false;resetGuide();if($('autoWalk'))$('autoWalk').checked=false;loc=null;good=0;ready=false;err='';updateGPS();if(tab==='map')drawMap();return}
+function geo(){if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null;autoWalk=false;resetGuide();if($('autoWalk'))$('autoWalk').checked=false;tracking=false;loc=null;good=0;ready=false;err='';updateGPS();if(tab==='map')drawMap();return}
  if(!navigator.geolocation||!window.isSecureContext){err='Use HTTPS for GPS, or confirm manually.';updateGPS();return}
  requested=true;err='';ready=false;good=0
- watch=navigator.geolocation.watchPosition(p=>{loc={point:[p.coords.latitude,p.coords.longitude],acc:p.coords.accuracy,t:p.timestamp};err='';requested=false;checkFix();observe();updateGPS();if(tab==='map')drawMap()},e=>{requested=false;err=e.code===1?'Location denied. You can confirm manually.':'No reliable fix yet. You can confirm manually.';loc=null;ready=false;good=0;if(e.code===1&&watch!==null){autoWalk=false;if($('autoWalk'))$('autoWalk').checked=false;navigator.geolocation.clearWatch(watch);watch=null}updateGPS();if(tab==='map')drawMap()},{enableHighAccuracy:true,timeout:16000,maximumAge:2500})
+ watch=navigator.geolocation.watchPosition(p=>{loc={point:[p.coords.latitude,p.coords.longitude],acc:p.coords.accuracy,t:p.timestamp};err='';requested=false;checkFix();observe();followPoint();updateGPS();if(tab==='map')drawMap()},e=>{requested=false;err=e.code===1?'Location denied. You can confirm manually.':'No reliable fix yet. You can confirm manually.';loc=null;ready=false;good=0;if(e.code===1&&watch!==null){autoWalk=false;if($('autoWalk'))$('autoWalk').checked=false;navigator.geolocation.clearWatch(watch);watch=null}updateGPS();if(tab==='map')drawMap()},{enableHighAccuracy:true,timeout:16000,maximumAge:2500})
  updateGPS()
 }
 const fresh=()=>loc&&Date.now()-loc.t<30000
@@ -373,6 +412,7 @@ function checkFix(){
  if(d<=36&&loc.acc<=32&&loc.t!==checkAt){checkAt=loc.t;good++;if(good>=2||d<=20&&loc.acc<=14)ready=true}
 }
 function updateGPS(){
+ nearby()
  liveInfo()
  const g=$('gps'),idx=tab==='map'?focus:i
  if(!fresh()){ready=false;good=0;warn=false}
@@ -438,18 +478,143 @@ function play(){
 let zoom=15,centre=[51.5131,-.0888],drag,drawN=0,tilestore={}
 const project=([lat,lng])=>{let k=256*(2**zoom);return [(lng+180)/360*k,(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)*k/2]}
 const invert=([x,y])=>{let k=256*(2**zoom);return [Math.atan(Math.sinh(Math.PI*(1-2*y/k)))*180/Math.PI,x*360/k-180]}
+let atlas=null,tracking=false,vectorOK=false,libraryLoad,deadline,frameID
+const lnglat=p=>[p[1],p[0]]
+function unmountAtlas(){
+ clearTimeout(deadline);cancelAnimationFrame(frameID);tracking=false;vectorOK=false
+ const old=atlas;atlas=null;if(old)old.remove()
+ document.body.classList.remove('bigMap')
+}
+function nearby(){
+ if(!$('nearby'))return
+ const here=fresh()&&loc.acc<100,p=here?loc.point:D[focus].point
+ $('nearLabel').textContent=here?'Near your position':'Near '+D[focus].title
+ for(let a of $('nearby').querySelectorAll('a'))a.href='https://www.google.com/maps/search/'+encodeURIComponent(a.dataset.amenity)+'/@'+p.join(',')+',16z'
+ const same=focus===targetStop()
+ const metres=here?(same?segment(focus,p).remaining:dMeters(p,D[focus].point)):null
+ $('eta').textContent=metres===null?(focus===1?'Starting point':D[focus-1].walk+' min from stop '+num(focus-1)):(same?'~'+km(metres)+' · ETA '+new Date(Date.now()+metres/1.15*1000).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):km(metres)+' straight line')
+ $('follow').setAttribute('aria-pressed',String(tracking))
+}
+function baseReady(){
+ if(window.maplibregl)return Promise.resolve()
+ if(!libraryLoad)libraryLoad=new Promise((ok,no)=>{
+ const root='https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.'
+ let css=document.createElement('link');css.rel='stylesheet';css.href=root+'css';document.head.append(css)
+ let s=document.createElement('script');s.src=root+'js';s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>{libraryLoad=null;no()};document.head.append(s)
+ })
+ return libraryLoad
+}
+function fitRoute(){
+ if(!atlas)return;$('depth').textContent='3D'
+ let b=new maplibregl.LngLatBounds()
+ for(let n of stops)for(let pt of [D[n].point,...D[n].via])b.extend(lnglat(pt))
+ atlas.fitBounds(b,{padding:{top:48,left:52,right:46,bottom:document.body.classList.contains("bigMap")?205:55},duration:0,pitch:0,bearing:0})
+}
+function disableVector(){
+ unmountAtlas()
+ const v=$('vector');if(!v)return
+ v.hidden=true;$('depth').hidden=true;$('base').hidden=false;$('tiles').hidden=false
+ $('credit').hidden=true;$('osm').hidden=false;$('flag').hidden=false
+ mountSketch()
+}
+async function mountMap(){
+ const v=$('vector')
+ mountSketch()
+ if(!navigator.onLine)return
+ try{
+ await baseReady()
+ if(!v.isConnected)return
+ const style={a:'dark',b:'positron',c:'liberty'}[S.theme]||'dark'
+ const m=new maplibregl.Map({container:v,style:'https://tiles.openfreemap.org/styles/'+style,center:[-.0887,51.513],zoom:14,minZoom:10,maxZoom:20,attributionControl:false,renderWorldCopies:false})
+ atlas=m
+ m.on('load',()=>{
+ if(atlas!==m)return
+ clearTimeout(deadline)
+ const streetEl=$('street')
+ streetEl.onpointerdown=streetEl.onpointermove=streetEl.onpointerup=streetEl.onpointercancel=null
+ vectorOK=true
+ $('base').hidden=$('tiles').hidden=$('osm').hidden=$('flag').hidden=true
+ $('credit').hidden=false;v.style.visibility='visible'
+ if(S.theme==='a'){
+ for(const l of m.getStyle().layers){
+ const src=l['source-layer'],set=(k,v)=>m.setPaintProperty(l.id,k,v)
+ if(l.type==='background')set('background-color','#142237')
+ if(l.type==='fill'&&src==='water')set('fill-color','#215778')
+ if(l.type==='fill'&&src==='building')set('fill-color','#314258')
+ if(l.type==='fill'&&src==='landcover')set('fill-color','#183b3b')
+ if(l.type==='line'&&src==='transportation')set('line-color',/casing|case|outline/i.test(l.id)?'#152030':'#506079')
+ if(l.type==='symbol'&&l.layout?.['text-field']){set('text-color','#dae5f1');set('text-halo-color','#101b2b');set('text-halo-width',1.5)}
+ }
+ }
+ let source=Object.keys(m.getStyle().sources).find(k=>m.getStyle().sources[k].type==='vector')
+ if(source){
+ const before=m.getStyle().layers.find(l=>l.type==='symbol')?.id
+ if(!m.getStyle().layers.some(l=>l.type==='fill-extrusion'))m.addLayer({id:'blocks3d',type:'fill-extrusion',source,'source-layer':'building',minzoom:15,paint:{'fill-extrusion-color':S.theme==='a'?'#46556a':'#c5b9a6','fill-extrusion-opacity':.72,'fill-extrusion-height':['coalesce',['get','render_height'],6],'fill-extrusion-base':['coalesce',['get','render_min_height'],0]}},before)
+ $('depth').hidden=false
+ }
+ if(tracking&&fresh())m.jumpTo({center:lnglat(loc.point),zoom:16})
+ else if(zoom===17)m.jumpTo({center:lnglat(D[focus].point),zoom:17})
+ else fitRoute()
+ drawMap()
+ })
+ m.on('move',()=>{if(atlas===m&&vectorOK){cancelAnimationFrame(frameID);frameID=requestAnimationFrame(()=>{if(atlas===m)drawMap(false)})}})
+ m.on('dragstart',()=>{tracking=false;nearby()})
+ m.on('webglcontextlost',()=>{if(atlas===m)disableVector()})
+ deadline=setTimeout(()=>{if(atlas===m&&!vectorOK)disableVector()},12000)
+ }catch{if(v.isConnected)disableVector()}
+}
+function sizeMap(){if(vectorOK){atlas.resize();if(atlas.getZoom()<15)fitRoute()}drawMap()}
+function mapAction(a){
+ if(a==='expand'){
+ const full=document.body.classList.toggle('bigMap')
+ $('expand').textContent=full?'↙':'⛶';$('expand').setAttribute('aria-label',full?'Exit full screen':'Full screen')
+ requestAnimationFrame(sizeMap);return true
+ }
+ if(a==='centre'){
+ tracking=!tracking
+ if(tracking&&watch===null)geo()
+ if(tracking&&fresh())followPoint()
+ else if(tracking)toast('Waiting for GPS. Drag the map to stop following.')
+ nearby();return true
+ }
+ if(a==='whole'){tracking=false;vectorOK?fitRoute():overview();nearby();return true}
+ if(vectorOK){
+ if(a==='plus'||a==='minus'){atlas.zoomTo(atlas.getZoom()+(a==='plus'?1:-1));return true}
+ if(a==='depth'){const on=atlas.getPitch()<15;tracking=false;atlas.easeTo({center:lnglat(D[focus].point),zoom:Math.max(16,atlas.getZoom()),pitch:on?55:0,bearing:on?-18:0});$('depth').textContent=on?'2D':'3D';return true}
+ }
+ return false
+}
+function followPoint(){
+ if(!fresh()||!tracking||tab!=='map')return
+ if(vectorOK)atlas.easeTo({center:lnglat(loc.point),zoom:Math.max(16,atlas.getZoom()),duration:450})
+ else{zoom=16;centre=loc.point;drawMap()}
+}
 function route(){
- return '<div class="hub wide"><div class="between"><h2>London After Dark</h2>'+button('tour','Back to walk','pill')+'</div><div class="mapgrid"><div class="details"><div class="between"><span class="small">'+S.done.length+' of 18 visited</span><strong id="remain"></strong></div><div id="street" aria-label="Walking route. Drag to move or tap a numbered stop."><div id="base"></div><div id="tiles"></div><div id="overlay"></div><div id="bubble" hidden></div><div class="maptool"><button data-do="plus" aria-label="Zoom in">+</button><button data-do="minus" aria-label="Zoom out">−</button><button data-do="centre" aria-label="Centre on my position">'+icon('gps')+'</button></div><div class="mapFlag" id="flag">Route sketch</div>'+link('https://www.openstreetmap.org/copyright','© OpenStreetMap contributors','attr')+'</div><div class="between">'+button('whole','Entire route','pill')+button('loc','Enable GPS','pill loc')+button('focus','Zoom to stop','pill')+'</div><div class="gps line" id="gps"></div><div id="placeCard" class="box"></div><p class="hint">Tap a number to preview it. Gold is selected, green is visited and blue is your position when GPS is enabled. Dotted lines show approximate links. Use Directions for street navigation. The remaining estimate follows the planned route from your current chapter.</p></div><aside>'+stops.map(j=>'<button data-do="point'+j+'" class="listrow"><span class="tone">'+num(j)+'</span><strong>'+D[j].title+'</strong>'+icon(isDone(j)?'check':'pin')+'</button>').join('')+'</aside></div></div>'
+ return `<div class="hub wide atlasHub"><div class="between"><h2>London After Dark</h2>${button('tour','Back to walk','pill')}</div>
+ <div class="mapgrid"><div class="details"><div class="between"><span class="small">${S.done.length} of 18 visited</span><strong id="remain"></strong></div>
+ <div id="street" aria-label="Walking route"><div id="base"></div><div id="tiles"></div><div id="vector"></div><div id="overlay"></div><div id="bubble" hidden></div>
+ <div class="maptool"><button id="expand" data-do="expand" aria-label="Full screen">⛶</button><button id="follow" data-do="centre" aria-label="Follow my position">${icon('gps')}</button><button id="depth" data-do="depth" hidden>3D</button></div>
+ <div class="maptool right"><button data-do="plus" aria-label="Zoom in">+</button><button data-do="minus" aria-label="Zoom out">−</button></div>
+ <div class="mapFlag" id="flag">Route sketch</div><span id="osm" class="attr">${link('https://www.openstreetmap.org/copyright','© OpenStreetMap','')}</span>
+ <span class="attr" id="credit" hidden>${link('https://openfreemap.org/','OpenFreeMap','')} · ${link('https://openmaptiles.org/','OpenMapTiles','')} · ${link('https://www.openstreetmap.org/copyright','© OpenStreetMap','')}</span></div>
+ <div class="between mapActions">${button('whole','Entire route','pill')}${button('loc','Enable GPS','pill loc')}${button('focus','Zoom to stop','pill')}</div>
+ <div id="nearby"><div class="between"><strong>Toilets &amp; refreshments</strong></div><div id="nearLabel" class="small"></div>
+ <div class="facilities">${[['public toilets','Toilets'],['cafes','Cafés'],['drinking water fountains','Water']].map(([q,t])=>`<a target="_blank" rel="noopener" data-amenity="${q}">${t} ↗</a>`).join('')}</div><small>Search Google Maps · Check access and hours</small></div>
+ <div class="gps line" id="gps"></div><div id="placeCard" class="box"></div>
+ <p class="hint">Tap a stop to explore it. Green marks visited stops. The route is approximate. Use Directions for walking instructions.</p></div>
+ <aside>${stops.map(j=>'<button data-do="point'+j+'" class="listrow"><span class="tone">'+num(j)+'</span><strong>'+D[j].title+'</strong>'+icon(isDone(j)?'check':'pin')+'</button>').join('')}</aside></div></div>`
 }
 function overview(){centre=[51.513,-.0887];zoom=$('street').clientWidth<345?13:14;drawMap()}
-function mountMap(){
+function mountSketch(){
  const el=$('street');tilestore={};overview()
  el.onpointerdown=e=>{if(e.target.closest('a,button'))return;drag={p:project(centre),x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId)}
- el.onpointermove=e=>{if(!drag)return;centre=invert([drag.p[0]+drag.x-e.clientX,drag.p[1]+drag.y-e.clientY]);centre=[Math.min(51.55,Math.max(51.48,centre[0])),Math.min(-.04,Math.max(-.13,centre[1]))];drawMap(false)}
+ el.onpointermove=e=>{if(!drag)return;tracking=false;centre=invert([drag.p[0]+drag.x-e.clientX,drag.p[1]+drag.y-e.clientY]);centre=[Math.min(51.55,Math.max(51.48,centre[0])),Math.min(-.04,Math.max(-.13,centre[1]))];drawMap(false)}
  el.onpointerup=el.onpointercancel=()=>{if(drag){drag=null;drawMap()}}
 }
 function drawMap(refresh=true){
  let el=$('street');if(!el)return;let w=el.clientWidth,h=el.clientHeight,[x,y]=project(centre);x-=w/2;y-=h/2;let xy=pt=>{let [a,b]=project(pt);return [Math.round(a-x),Math.round(b-y)]}
+ if(vectorOK){xy=p=>{let pt=atlas.project(lnglat(p));return [pt.x,pt.y]}}
+ if(!vectorOK){
  const tiles=$('tiles'),used=new Set()
  for(let a=Math.floor(x/256);a<=Math.floor((x+w)/256);a++)for(let b=Math.floor(y/256);b<=Math.floor((y+h)/256);b++){
    let key=zoom+'/'+a+'/'+b,img=tilestore[key];used.add(key)
@@ -461,35 +626,32 @@ function drawMap(refresh=true){
  let river=svgPoints([[51.5104,-.115],[51.5095,-.105],[51.5087,-.099],[51.5086,-.093],[51.5081,-.087],[51.5076,-.082],[51.5074,-.078],[51.5061,-.073],[51.505,-.067],[51.505,-.060],[51.503,-.060],[51.503,-.068],[51.5044,-.074],[51.5052,-.079],[51.5061,-.085],[51.5067,-.091],[51.5069,-.098],[51.5075,-.105],[51.508,-.115]])
  const labels=[[51.5196,-.098,'Smithfield'],[51.5169,-.089,'Guildhall'],[51.5125,-.0982,'St Paul’s'],[51.5146,-.086,'Bank'],[51.5117,-.0753,'Tower Hill'],[51.50759,-.094,'River Thames']]
  $('base').innerHTML='<svg width="100%" height="100%"><polygon points="'+river+'" fill="#a3cbd3"/>'+(labels).map(([a,b,t])=>{const [x1,y1]=xy([a,b]);return '<text x="'+x1+'" y="'+y1+'" text-anchor="middle">'+t+'</text>'}).join('')+'</svg>'
+ }
  let pts=stops.flatMap(j=>[D[j].point,...D[j].via]).map(xy).join(' ')
- let shape='<svg class="walk"><polyline fill="none" stroke="#fff" stroke-width="6" points="'+pts+'"/><polyline fill="none" stroke="#2459de" stroke-width="3" stroke-dasharray="6 4" points="'+pts+'"/></svg>'
+ let shape='<svg class="walk"><polyline fill="none" stroke="#251907" stroke-opacity=".63" stroke-width="7" points="'+pts+'"/><polyline fill="none" stroke="var(--gold)" stroke-width="4" stroke-linejoin="round" points="'+pts+'"/></svg>'
  let shown=[]
  for(let j of [focus,...stops.filter(n=>n!==focus)]){
   let [u,v]=xy(D[j].point)
-  if((u<0||v<0||u>w||v>h)&&!(zoom<=14&&w<=480&&Math.abs(centre[1]+.0887)<.0001))continue
-  const ox=u,oy=v,free=()=>!shown.some(p=>Math.hypot(p[0]-u,p[1]-v)<32)
-  if(zoom<=14&&w<=480&&Math.abs(centre[1]+.0887)<.0001&&Math.abs(centre[0]-51.513)<.0001){
-   const offsets=[[.84,.61],[.73,.67],[.91,.71],[.88,.87],[.75,.54],[.62,.64],[.51,.73],[.87,.43],[.75,.39],[.63,.41],[.52,.48],[.445,.335],[.31,.53],[.319,.38],[.206,.46],[.213,.32],[.24,.19],[.344,.13]]
-   u=Math.round(w*offsets[j-1][0]);v=Math.round(h*offsets[j-1][1])
-   shape+='<svg class="walk"><line x1="'+ox+'" y1="'+oy+'" x2="'+u+'" y2="'+v+'" stroke="#344853" stroke-width="1.2"/></svg>'
-  }else if(!free()){
-   for(let k=0;k<36;k++){const r=32*(1+Math.floor(k/12));u=ox+r*Math.sin(k*Math.PI/6);v=oy-r*Math.cos(k*Math.PI/6)
-    if(u>15&&v>15&&u<w-15&&v<h-15&&free())break}
+  if(u<0||v<0||u>w||v>h)continue
+  const ox=u,oy=v,free=()=>u>=16&&u<=w-16&&v>=17&&v<h-27&&!(u<57&&v<142)&&!(u>w-57&&v<104)&&!shown.some(p=>Math.hypot(p[0]-u,p[1]-v)<33)
+  if(!free()){
+   for(let k=0;k<120;k++){const r=18*(1+Math.floor(k/16));u=ox+r*Math.sin(k*Math.PI/8);v=oy-r*Math.cos(k*Math.PI/8);if(free())break}
    if(!free())continue
-   shape+='<svg class="walk"><line x1="'+ox+'" y1="'+oy+'" x2="'+u+'" y2="'+v+'" stroke="#344853" stroke-width="1.5"/></svg>'
+   shape+='<svg class="walk"><line x1="'+ox+'" y1="'+oy+'" x2="'+u+'" y2="'+v+'" stroke-width="1.2"/></svg>'
   }
   shown.push([u,v]);shape+='<button aria-label="'+D[j].title+'" class="dot '+(j===focus?'current':isDone(j)?'done':'')+'" data-do="point'+j+'" style="left:'+u+'px;top:'+v+'px">'+j+'</button>'
  }
  $('overlay').innerHTML=shape
  const bb=$('bubble');bb.hidden=!fresh();if(fresh()){let [u,v]=xy(loc.point);bb.style.left=u+'px';bb.style.top=v+'px'}
- $('placeCard').innerHTML='<div class="k">'+num(focus)+' · '+D[focus].era+'</div><h3>'+D[focus].title+'</h3><p>'+D[focus-1].go+'</p><div class="between">'+button('jump'+focus,'Open stop','primary')+link(maps(focus),'Directions ↗')+'</div>'
+ if($('placeCard').dataset.focus!=focus){$('placeCard').dataset.focus=focus;$('placeCard').innerHTML='<div class="k">'+num(focus)+' · '+D[focus].era+'</div><h3>'+D[focus].title+'</h3><div id="eta"></div><p>'+D[focus-1].go+'</p><div class="between">'+button('jump'+focus,'Open stop','primary')+link(street(focus),'Street View ↗')+link(maps(focus),'Directions ↗')+'</div>'}
  let from=i===0?1:isDone(i)?i:Math.max(1,i-1)
  $('remain').textContent='~'+km(stops.reduce((m,j)=>m+(j>=from?D[j].metres:0),0))+' remaining'
  document.querySelectorAll('.mapgrid .listrow').forEach((b,j)=>b.classList.toggle('active',j+1===focus))
  updateGPS()
 }
-function moveMap(j){focus=j;centre=D[focus].point;zoom=17;drawMap()}
+function moveMap(j){tracking=false;focus=j;if(vectorOK){atlas.easeTo({center:lnglat(D[j].point),zoom:17,duration:400});drawMap();return}centre=D[focus].point;zoom=17;drawMap()}
 function act(a){
+ if(tab==='map'&&mapAction(a))return
  if(a==='pack')return pack()
  if(a==='browse'){autoWalk=false;resetGuide();stopAudio();if(watch!==null)geo();openTab('browse');return}
  if(a==='menu'){let m=$('walkMenu');m.hidden=!m.hidden;$('menuBtn').setAttribute('aria-expanded',!m.hidden);return}
@@ -512,7 +674,7 @@ function act(a){
  case 'play':play();break
  case 'restart':stopAudio();S.speech[i]=0;S.times[i]=0;play();break
  case 'forward':case 'rewind':mp.currentTime=Math.max(0,Math.min(mp.duration||Infinity,mp.currentTime+(a==='forward'?15:-15)));break
- case 'reset':if(confirm('Clear visits, discoveries and playback positions? Your audio files will stay saved.')){stopAudio();S.started=false;S.done=[];S.seen={};S.speech={};S.times={};jump(0)}break
+ case 'reset':if(confirm('Clear visits and playback positions? Your audio files will stay saved.')){stopAudio();S.started=false;S.done=[];S.seen={};S.speech={};S.times={};jump(0)}break
  case 'plus':case 'minus':zoom=Math.max(12,Math.min(18,zoom+(a==='plus'?1:-1)));drawMap();break
  case 'focus':moveMap(focus);break
  case 'whole':overview();break
@@ -521,8 +683,7 @@ function act(a){
 }
 document.addEventListener('change',e=>{
  let el=e.target
- if(el.dataset.clue){S.seen[el.dataset.clue]=el.checked}
- else if(el.id==='files'){importFiles([...el.files]);return}
+ if(el.id==='files'){importFiles([...el.files]);return}
  else if(el.name==='mode'){stopAudio();S.mode=el.value}
  else if(el.id==='speed'){S.speed=+el.value;mp.playbackRate=S.speed}
  else if(el.id==='voice'){S.voice=el.value;stopAudio();S.mode='device';render()}
@@ -538,7 +699,7 @@ main.addEventListener('touchstart',e=>{startTouch=null;if(tab!=='tour'||e.touche
 main.addEventListener('touchend',e=>{if(!startTouch||e.touches.length)return;const [x,y,at]=startTouch,t=e.changedTouches[0],dx=t.clientX-x,dy=t.clientY-y;startTouch=null;if(Math.abs(dx)>Math.max(50,1.6*Math.abs(dy))&&Date.now()-at<1300){ignoreClick=Date.now()+330;jump(i+(dx<0?1:-1))}},{passive:true})
 main.addEventListener('touchcancel',()=>startTouch=null)
 main.addEventListener('toggle',fitArt,true)
-window.addEventListener('resize',()=>{fitArt();if(tab==='map')drawMap()})
+window.addEventListener('resize',()=>{fitArt();if(tab==='map')sizeMap()})
 window.addEventListener('hashchange',()=>{tab=['styles','map','audio','stops','browse'].includes(location.hash.slice(1))?location.hash.slice(1):'tour';render()})
 if(!location.hash||location.hash==='#browse')tab='browse'
 render()
