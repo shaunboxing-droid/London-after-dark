@@ -148,6 +148,9 @@ jobs:
                                    "Content-Type": "application/json"})
               reply = api.getresponse()
               if reply.status != 200:
+                  detail = reply.read(8192).decode("utf-8", errors="replace")
+                  detail = detail.replace(key, "[REDACTED]")
+                  print("ElevenLabs response:", repr(detail))
                   hint = {
                       400: "Check the voice and model. Leave optional settings blank if unsupported.",
                       401: "Check the key, its Text to Speech permission, quota and paid plan.",
