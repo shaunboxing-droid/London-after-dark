@@ -1,2 +1,15 @@
-London After Dark — first working prototype
-Open index.html on a computer for a preview. For iPhone, publish all files together on an HTTPS static host (e.g. GitHub Pages), open the published URL in Safari and choose Share > Add to Home Screen. GPS requires HTTPS and permission. Speech quality and offline availability depend on installed device voices. This prototype has short original narration at 17 stops, not the planned 3-hour production. Coordinates are approximate, historical details and nighttime access are not independently verified. Directions open Google Maps and require connectivity. No background GPS or automatic playback. No bundled MP3s or photos. No account or backend needed.
+London After Dark
+Tower Hill to Cloth Fair • 18 stops • approximately 5.5 km • allow about three hours
+
+Open the GitHub Pages site in Safari, choose Start the walk and swipe between stops.
+GPS is optional. Confirm your arrival before starting each chapter. Use public
+pavements, follow local signs and skip closed gates. Images are reconstructions.
+The welcome and each stop include walking directions. Check local conditions on the day.
+
+The app opens in reading mode. In Audio, choose a device voice or import your own
+recordings. The welcome uses 00.mp3, stops use 01.mp3 through 18.mp3 and the closing
+track uses 19.mp3. Imports and progress stay in this browser. Keep a separate copy
+of your recordings. No paid recordings are bundled.
+
+The app caches the text and illustrations where supported. Open the walk online
+before leaving. Live maps, directions and some voices need a connection.

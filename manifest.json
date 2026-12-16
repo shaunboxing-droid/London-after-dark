@@ -1,1 +1,9 @@
-{"name":"London After Dark","short_name":"London History","start_url":"./","display":"standalone","background_color":"#151b24","theme_color":"#151b24"}
+{
+  "name": "London After Dark",
+  "short_name": "London History",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c141e",
+  "theme_color": "#0c141e"
+}
