@@ -285,7 +285,7 @@ function sheet(){
  if(welcome)a+='<div class="stats"><span>'+icon('clock')+'About 3 hr</span><span>'+icon('stops')+'5.5 km est.</span><span>'+icon('pin')+'18 stops</span></div><p class="preface">Beneath the streets you are standing on lies another London.</p><p>Journey through 2,000 years of history, from the Roman wall at Tower Hill to the last houses on Cloth Fair.</p>'+button('next','First stop '+icon('right'),'primary full')+''+directionButtons(1)+'<div class="navnote">Swipe left to begin. Swipe right to go back.</div>'
  if(isStop())a+=landmark()+arrival()
  if(end)a+='<div class="stats"><span>'+icon('check')+S.done.length+' of 18 visited</span></div>'
- a+=audioBlock();if(!isStop()&&S.mode==='mp3')a+=fieldCredit();if(i<19)a+=guide()
+ a+=audioBlock()
  a+='<div id="narrative" class="read" '+(S.mode==='text'?'':'hidden')+'>'+story+'</div>'
  if(isStop())a+='<section class="box depart"><div class="k line">'+icon('stops')+(i===18?'Last pause':'Next · About '+t.walk+' min on foot')+'</div><h3>'+D[i+1].title+'</h3><div class="after"><div class="k">'+(i===18?'Before you go':'As you walk')+'</div><p>'+enc(reflection)+'</p></div></section>'
  if(i===1)a+='<details><summary>How the tiles worked</summary>'+paint(1,'paint extra')+'<p class="hint">Illustrative view of Roman construction. The tiles helped tie the outer blocks to the rubble core.</p></details>'
