@@ -1,6 +1,6 @@
 {
-  "name": "London After Dark",
-  "short_name": "London History",
+  "name": "Footsteps Through Time",
+  "short_name": "Footsteps",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
