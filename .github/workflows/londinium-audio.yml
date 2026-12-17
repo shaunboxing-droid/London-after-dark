@@ -1,0 +1,51 @@
+name: Londinium - Adam Stone
+'on':
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Check only is free. Record spends ElevenLabs credits.
+        type: choice
+        required: true
+        default: Check only
+        options:
+          - Check only
+          - Record
+      tracks:
+        description: 'Recording numbers 01 to 38. Example 01 or 02-38.'
+        type: string
+        required: true
+        default: '01'
+permissions:
+  contents: read
+concurrency:
+  group: londinium-audio
+  cancel-in-progress: false
+jobs:
+  audio:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate scripts
+        run: python3 -I scripts/londinium.py
+      - name: Record selected tracks
+        if: inputs.mode == 'Record'
+        env:
+          MODE: Record
+          TRACKS: ${{ inputs.tracks }}
+          XI_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: python3 -I scripts/londinium.py
+      - name: Keep completed tracks even after an interruption
+        if: always() && inputs.mode == 'Record'
+        uses: actions/upload-artifact@v7
+        with:
+          name: Londinium-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            londinium-mp3/
+            !londinium-mp3/**/*.part
+          if-no-files-found: ignore
+          compression-level: 0
+          retention-days: 7
