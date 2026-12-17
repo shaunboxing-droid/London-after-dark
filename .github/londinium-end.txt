@@ -1,0 +1,167 @@
+let voiceGuide=null
+function stopGuide(){
+ if(voiceGuide){voiceGuide=null;guideIndex=0;say?.cancel();updateLegButtons()}
+ const a=guideAudio
+ if(!a)return
+ guideIndex=0;guideAudio=null;a.onended=a.onerror=null;a.pause();a.removeAttribute('src');a.load();updateLegButtons()
+}
+function speakLeg(j){
+ if(!Number.isInteger(j)||j<1||j>18)return
+ if(guideIndex===j)return stopGuide()
+ stopGuide()
+ if(reading){stopAudio();updatePlayer()}
+ if(!mp.paused)mp.pause()
+ unlock()
+ if(S.mode!=='device'){
+  const a=guideAudio=new Audio(libraryAudio+'directions/'+num(j)+'.mp3')
+  guideIndex=j;updateLegButtons();a.playbackRate=S.speed
+  a.onended=()=>{if(guideAudio===a)stopGuide()}
+  a.onerror=()=>{if(guideAudio===a){stopGuide();toast('Directions unavailable. Try Google Maps.')}}
+  a.play().catch(()=>a.onerror?.())
+  return
+ }
+ if(!say)return toast('Device speech unavailable. Use Google Maps.')
+ const u=voiceGuide=new SpeechSynthesisUtterance(D[j].directions)
+ guideIndex=j;updateLegButtons();u.lang='en-GB';u.rate=S.speed
+ const v=voices().find(v=>v.voiceURI===S.voice)||voices().find(v=>v.lang==='en-GB');if(v)u.voice=v
+ u.onend=u.onerror=e=>{if(voiceGuide===u){voiceGuide=null;guideIndex=0;updateLegButtons();if(e.type==='error')toast('Voice unavailable. Use Google Maps.')}}
+ say.speak(u)
+}
+document.addEventListener('change',e=>{if(e.target.id==='buzz'){S.buzz=e.target.checked;persist()}})
+function approach(j,dist){
+ if(dist>100&&buzzed===j)buzzed=0
+ if(S.buzz&&hit>=2&&dist<=arrivalRadius(j)&&buzzed!==j&&!document.hidden&&navigator.vibrate){
+ buzzed=j;navigator.vibrate([160,90,160])
+ }
+}
+let era=0,alpha=.82,charts=null,chartRequest,showCross=false
+const labelsTime=['Today','Roman · c. 400','Medieval · c. 1381','Before the Fire · 1666','Victorian · 1887','Blitz · 1939–45 damage']
+const historyText=['','Londinium in late antiquity · reconstructed street plan','Medieval London · reconstructed plan','City streets before the Great Fire · Hollar’s plan','Victorian London with the ancient wall marked','London County Council wartime damage survey · St Paul’s and nearby streets only. Includes damage beyond the Blitz.']
+function archivePanel(){
+ return '<div class="archive"><label>London through time<select id="age">'+labelsTime.map((v,k)=>'<option value="'+k+'" '+(era===k?'selected':'')+'>'+v+'</option>').join('')+'</select></label><div id="paperInfo" hidden></div></div>'
+}
+function mapPrefs(){return '<div class="soundbar"><button class="pill" data-do="course" aria-pressed="'+!!S.course+'">Heading up</button><button class="pill" data-do="crossings" aria-pressed="'+showCross+'">Crossings</button></div><p id="crossHelp" class="small" '+(showCross?'':'hidden')+'>Striped squares show selected mapped crossings. Zoom in for detail. Check signals on the street.</p>'}
+async function loadCharts(){
+ if(!charts&&$('savedCharts'))charts=JSON.parse($('savedCharts').textContent);if(charts)return charts
+ if(!chartRequest)chartRequest=fetch('./time-maps.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>charts=data).catch(e=>{chartRequest=null;throw e})
+ return chartRequest
+}
+function mediaCredit(k,author,cc){
+ return link('https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(mediaNames[k]),author+' ↗')+' · '+(cc?link('https://creativecommons.org/licenses/'+cc+'/','CC '+cc.toUpperCase().replace('/',' ')):'Public domain')
+}
+async function refreshPaper(recentre=false){
+ const info=$('paperInfo'),img=$('paper')
+ if(!img)return
+ img.hidden=true;info.hidden=!era
+ if(!era){$('depth').disabled=false;if(vectorOK){atlas.touchPitch.enable();atlas.dragRotate.enable()}if(recentre){tracking=false;vectorOK?fitRoute():overview()}return}
+ $('depth').disabled=true
+ info.textContent='Loading archive…'
+ if(vectorOK){atlas.touchPitch.disable();atlas.dragRotate.disable();atlas.jumpTo({pitch:0});$('depth').textContent='3D'}
+ if(recentre){
+ tracking=false
+ const c=era===5?[51.514,-.0984]:[51.513,-.089]
+ if(vectorOK)atlas.jumpTo({center:lnglat(c),zoom:era===5?15.4:14.4,bearing:0,pitch:0})
+ else{centre=c;zoom=era===5?16:15}
+ }
+ try{await loadCharts()}catch{info.textContent='Archive unavailable. Select Today and try again when connected.';return}
+ if(!img.isConnected||!era)return
+ const [k,who,lic]=[[],[0,'Fremantleboy & Drallim','by/2.5'],[1,'Serial Number 54129','by-sa/4.0'],[2,'Wenceslaus Hollar'],[12,'Old and New London'],[8,'London County Council']][era]
+ info.innerHTML='<p>'+historyText[era]+'</p><label>Opacity <input id="opacity" type="range" min="0" max="100" value="'+Math.round(alpha*100)+'"></label><small>Approximate alignment. GPS and route are modern. Use Today for directions. Resized and aligned from '+mediaCredit(k,who,lic)+'</small>'
+ img.src='data:image/webp;base64,'+charts[era-1];img.style.opacity=alpha;img.hidden=false
+ drawMap()
+}
+function placePaper(xy){
+ const img=$('paper')
+ if(!era||!img||img.hidden)return
+ const [[x,y],[u,v],[a,b]]=anchors[era-1].map(xy)
+ img.style.transform='matrix('+[(u-x)/1000,(v-y)/1000,(a-x)/1000,(b-y)/1000,x,y].join(',')+')'
+}
+document.addEventListener('change',e=>{if(e.target.id==='age'){era=Number(e.target.value);refreshPaper(true)}})
+document.addEventListener('input',e=>{if(e.target.id==='opacity'){alpha=e.target.value/100;$('paper').style.opacity=alpha}})
+function crossingPins(xy,w,h){
+ if(!showCross)return ''
+ let spots=[],s=''
+ for(const [a,b,t] of crossings){
+ let [x,y]=xy([a,b])
+ if(x<10||x>w-10||y<10||y>h-22||spots.some(([m,n])=>Math.hypot(m-x,n-y)<22))continue
+ spots.push([x,y])
+ s+='<span class="zebra" role="img" aria-label="Pedestrian crossing" style="left:'+x+'px;top:'+y+'px"></span>'
+ }
+ return s
+}
+function navigationAction(a){
+ if(a.startsWith('guideTo')){speakLeg(+a.slice(7));return true}
+ if(a==='crossings'){showCross=!showCross;$('crossHelp').hidden=!showCross;document.querySelector('[data-do=crossings]').setAttribute('aria-pressed',showCross);drawMap();return true}
+ if(a==='course'){
+ S.course=!S.course;persist();document.querySelector('[data-do=course]').setAttribute('aria-pressed',S.course)
+ if(!S.course&&vectorOK)atlas.easeTo({bearing:0})
+ if(S.course){if(!tracking)mapAction('centre');else followPoint();toast('Follow GPS while moving. Rotation needs a street map and a reliable heading.')}
+ return true
+ }
+ return false
+}
+
+const scenes=["Opening theme", "Tower Hill Roman Wall", "Cooper\u2019s Row", "Vine Street", "All Hallows by the Tower", "Custom House", "Billingsgate Roman House and Baths", "London Bridge", "Leadenhall Market", "85 Gracechurch Street", "Cornhill", "London Stone", "Walbrook", "London Mithraeum", "Huggin Hill", "Guildhall Roman Amphitheatre", "St Alphage Garden", "Noble Street Roman Fort", "St Paul\u2019s Cathedral", "Closing theme"]
+function fieldCredit(){
+ return '<details class="credits"><summary>Soundscape · '+scenes[i]+'</summary><small>Illustrative mix of modern field recordings and generated sound. Edited excerpts via Wikimedia Commons.</small>'+[['St Clement Danes','Kevin Laurence (CC0)'],['Greenwich pier','JoBrodie','by-sa/3.0'],['Horse on cobbles','Beeld en Geluid','by-sa/3.0'],['Water on rocks','Dsw4','by/3.0'],['Crowd Talking 003','SoundSnap (CC0)'],['Café','Marble Toast (CC0)'],['Horse tram','Beeld en Geluid','by-sa/3.0'],['Campfire','Glaneur de sons','by/3.0'],['Church footsteps','stephan'],['Sheep','earthcalling'],['Raven','G. McGrane'],['Crowd reaction','starlite']].map(([label,author,cc],k)=>'<p class="small">'+label+' · '+mediaCredit(k<4?k+3:k-4+13,author,cc)+'</p>').join('')+'</details>'
+}
+mp.addEventListener('play',stopGuide)
+
+function act(a){if(a==='dark'){location.href='https://shaunboxing-droid.github.io/London-after-dark/';return}if(navigationAction(a))return;if(extras(a))return;
+ if(tab==='map'&&mapAction(a))return
+ if(a==='pack')return pack()
+ if(a==='picker'||a==='browse'){autoWalk=false;resetGuide();stopAudio();if(watch!==null)geo();openTab(a);return}
+ if(a==='menu'){let m=$('walkMenu');m.hidden=!m.hidden;$('menuBtn').setAttribute('aria-expanded',!m.hidden);return}
+ if(a==='upcoming'||a==='completed'){ $('walkMenu').hidden=true;$('menuBtn').setAttribute('aria-expanded','false');$(a).scrollIntoView({behavior:'smooth'});return}
+ if(a==='startIntro'){stopAudio();S.started=true;S.mode='mp3';S.speech[0]=0;S.times[0]=0;jump(0);play();return}
+ if(a==='enter'){S.started=true;jump(i);return}
+ if(a==='revisit'){jump(0);return}
+ 
+ if(['map','stops','styles','audio','tour'].includes(a))return openTab(a)
+ if(a.startsWith('theme')){S.theme=a.slice(-1);persist();openTab('tour');toast(names[modes.indexOf(S.theme)]+' selected');return}
+ if(a.startsWith('jump'))return jump(+a.slice(4))
+ if(a.startsWith('point'))return moveMap(+a.slice(5))
+ switch(a){
+ case 'home':jump(0);break
+ case 'next':jump(i+1);break
+ case 'prev':jump(i-1);break
+ case 'loc':geo();break
+ case 'arrival':complete();play();if(S.mode!=='text')$('stopPlayer')?.scrollIntoView({block:'center',behavior:'smooth'});break
+ case 'read':reveal();break
+ case 'visited':if(isDone(i)){S.done=S.done.filter(j=>j!==i);resetGuide();persist();liveInfo();$('visited').textContent='Mark visited'}else complete();break
+ case 'play':play();break
+ case 'restart':stopAudio();S.speech[i]=0;S.times[i]=0;play();break
+ case 'forward':case 'rewind':mp.currentTime=Math.max(0,Math.min(mp.duration||Infinity,mp.currentTime+(a==='forward'?15:-15)));break
+ case 'reset':if(confirm('Clear visits and playback positions? Your audio files will stay saved.')){stopAudio();S.started=false;S.done=[];S.seen={};S.speech={};S.times={};jump(0)}break
+ case 'plus':case 'minus':zoom=Math.max(12,Math.min(18,zoom+(a==='plus'?1:-1)));drawMap();break
+ case 'focus':moveMap(focus);break
+ case 'whole':overview();break
+ case 'centre':if(!fresh()){if(watch===null)geo();toast('Waiting for your location. Tap centre again after a fix.')}else{zoom=16;centre=loc.point;drawMap()}break
+ }
+}
+document.addEventListener('change',e=>{
+ let el=e.target
+ if(el.id==='files'){importFiles([...el.files]);return}
+ else if(el.name==='mode'){stopAudio();S.mode=el.value;S.imported=el.value==='mp3'}
+ else if(el.id==='speed'){S.speed=+el.value;mp.playbackRate=S.speed;if(guideAudio)guideAudio.playbackRate=S.speed}
+ else if(el.id==='voice'){S.voice=el.value;stopAudio();S.mode='device';render()}
+ persist()
+})
+let startTouch,ignoreClick=0
+document.addEventListener('click',e=>{if(Date.now()<ignoreClick){e.preventDefault();return}const b=e.target.closest('[data-do]');if(b)act(b.dataset.do)})
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select,audio,textarea,.pair'))return
+ if(e.target.matches('.sample,.dark')&&['Enter',' '].includes(e.key)){e.preventDefault();act(e.target.dataset.do);return}
+ if(tab==='tour'&&['ArrowRight','ArrowLeft'].includes(e.key))jump(i+(e.key==='ArrowRight'?1:-1))
+})
+main.addEventListener('touchstart',e=>{startTouch=null;if(tab!=='tour'||e.touches.length!==1||e.target.closest('audio,select,input,.pair'))return;let t=e.touches[0];if(t.clientX<20||t.clientX>innerWidth-20)return;startTouch=[t.clientX,t.clientY,Date.now()]},{passive:true})
+main.addEventListener('touchend',e=>{if(!startTouch||e.touches.length)return;const [x,y,at]=startTouch,t=e.changedTouches[0],dx=t.clientX-x,dy=t.clientY-y;startTouch=null;if(Math.abs(dx)>Math.max(50,1.6*Math.abs(dy))&&Date.now()-at<1300){ignoreClick=Date.now()+330;jump(i+(dx<0?1:-1))}},{passive:true})
+main.addEventListener('touchcancel',()=>startTouch=null)
+main.addEventListener('toggle',fitArt,true)
+window.addEventListener('resize',()=>{fitArt();if(tab==='map')sizeMap()})
+window.addEventListener('hashchange',()=>{tab=['styles','map','audio','stops','browse','picker'].includes(location.hash.slice(1))?location.hash.slice(1):'tour';render()})
+tab='picker'
+try{history.scrollRestoration='manual';history.replaceState(null,'',location.pathname+location.search)}catch{}
+window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()})
+render()
+unlock()
+</script></body></html>

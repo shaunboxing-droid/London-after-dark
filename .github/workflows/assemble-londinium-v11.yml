@@ -12,7 +12,17 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: 003dfefc5b38da2fff3ce07c0ad2bcca6e50037f
+          ref: 42b75418587902c99fa14c010982ce336f197299
+      - name: Restore preview from shared soundscape and Roman page sections
+        run: |
+          git fetch --depth=1 origin "$GITHUB_SHA"
+          mkdir -p londinium-preview
+          for n in 0 1 2 3 4
+          do
+            git show "$GITHUB_SHA:.github/londinium-part-$n" >> londinium-preview/index.html
+          done
+          dd if=index.html bs=1M iflag=skip_bytes,count_bytes skip=7603047 count=962445 status=none >> londinium-preview/index.html
+          git show "$GITHUB_SHA:.github/londinium-end.txt" >> londinium-preview/index.html
       - uses: actions/download-artifact@v5
         with:
           run-id: 49983029789
@@ -65,6 +75,6 @@ jobs:
           FILES
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f -- londinium-mp3
+          git add -f -- index.html londinium-mp3
           git commit -m 'Include verified Londinium narration and spoken directions'
           git push origin HEAD:refs/heads/londinium-v11-ready
