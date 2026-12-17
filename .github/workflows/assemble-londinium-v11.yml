@@ -1,0 +1,70 @@
+name: Assemble Londinium preview
+on:
+  push:
+    branches: [stage-londinium-v11]
+    paths: [.github/workflows/assemble-londinium-v11.yml]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 003dfefc5b38da2fff3ce07c0ad2bcca6e50037f
+      - uses: actions/download-artifact@v5
+        with:
+          run-id: 49983029789
+          name: Londinium-49983029789-1
+          github-token: ${{ github.token }}
+          path: londinium-preview/londinium-mp3
+      - working-directory: londinium-preview
+        run: |
+          test "$(find londinium-mp3 -type f | wc -l)" -eq 38
+          sha256sum -c <<'FILES'
+          c1eda3ab5204337eb3b1b48afdcd435c07a601ffbd7b26965569609e36648e7e  index.html
+          0adcbeff70fda08e50ce4356d9ea231b6f31d02510f5c35dde676373a55093d6  londinium-mp3/00.mp3
+          3588a2e717967eed3e6a7fac96fd82a8207d7744ec46930409df8dfad37aa312  londinium-mp3/01.mp3
+          74db5d2aa122f3d7a6b0f1d1030842c458394616e9fbdc72ecb301a9e39c603d  londinium-mp3/02.mp3
+          caede73561cdf4cccf2ebd62cbac098b1d1e1fa996cfc5ebc67417ec0c3939b7  londinium-mp3/03.mp3
+          0558e688a2d2685b800624665d64ad751583b2bce55f900601bbfc2f1bfec0d9  londinium-mp3/04.mp3
+          f822c84714398c68aa371ed017d0dff97317b0bffacf8fe8ab85eaa9452f5ec5  londinium-mp3/05.mp3
+          86c988ebae66e7f2211f634db1f2c306f1612d3fe30cdcec163c589e55ec8bd8  londinium-mp3/06.mp3
+          734da87ed3e690b1c3297a2c9a2e9c0ce735b6fc66ef9a0e844f58fd3867aae3  londinium-mp3/07.mp3
+          48506ce8fbd7bee239241213bebe92ede511450f8ac4fce4ece012169b0b83d2  londinium-mp3/08.mp3
+          870b9f97c60f4af5ab7e28e205694d1181524f2fea8a8b8f0f1ec673d8b5df43  londinium-mp3/09.mp3
+          8a29729783d4e0aa6459a6246e99a9ffd806bb7d739aa68af61087890bc669e3  londinium-mp3/10.mp3
+          bb270a4d5820ff61bc345ff8ecb44bb13624bffd5f9d907f9da86da3a2a3c0da  londinium-mp3/11.mp3
+          99b2e443249a5532952d364ff9826d74fbee98ec6a5218fc3868a79956b14606  londinium-mp3/12.mp3
+          ffd74b96ddd5956e524442105837629433de0ff4796cad832019e197c4b52ce4  londinium-mp3/13.mp3
+          6a44c5ef32737706e94ce963b64d48a3e918bddd09b0e929f4ce4ba60c6efcda  londinium-mp3/14.mp3
+          d6e49c53ac0de119f739eb19dea4b831f05c5028b4d2e7874b9270c1c3f913bd  londinium-mp3/15.mp3
+          529959d87922a6bf49a7434346ad2ba871f14e06cedc27331ef5ef0ebaa3709d  londinium-mp3/16.mp3
+          ae455b5323076f5a847974ec9e9d27eb82a9342e64e62aaad307db2b2a7ca8f8  londinium-mp3/17.mp3
+          1a89fb0bd97061b6ca84719122050972b1131e27401b0d1b05e52b6291f05bbe  londinium-mp3/18.mp3
+          2c85461c981298d98e89290a6d126093a14c5b36dcd20dbecd3e99dc179eaa1a  londinium-mp3/19.mp3
+          72abe370ae5dc11058a741429014248b955b47b2b89e10a65702aa79a8a3dd53  londinium-mp3/directions/01.mp3
+          d967a49928b2af4f6fe39cfc897ced73cdef900131796b6f753df35071ed389c  londinium-mp3/directions/02.mp3
+          1720ff461e9516b980a98607691b43993bf6a8d351ccefab9ab7493c7279ac99  londinium-mp3/directions/03.mp3
+          b8086f15e90cf4f482d84cac30fff025fb9fc6db5e31a100337a4adbe9dd8fb0  londinium-mp3/directions/04.mp3
+          7c5473077870b887462d67cd58c8fd2aee97de67e989f4c1d63cc41a6f3b10be  londinium-mp3/directions/05.mp3
+          0543c332e3ac02a18c767131ddb26f205384ec58c78c6a8821436f2e98ebb950  londinium-mp3/directions/06.mp3
+          00953ea04acfe7725e8135e4338bc9dbcc54a4768aa52f2fb168989af2e88f5e  londinium-mp3/directions/07.mp3
+          64cd232aeee15128ba8de2583cd071d94f5b0aa11af4adce6fe1708384d28b7c  londinium-mp3/directions/08.mp3
+          2fe39fb75e270d9a8735ed0483587d954b1dd541731b241de58a76bdd4c74bd5  londinium-mp3/directions/09.mp3
+          c3a30f07c4a347a8bdef877a389bf6da74a90caefa71998d77a20695dbabb4b0  londinium-mp3/directions/10.mp3
+          753ee4e2424221cf884959f79b5afb8341ca800adfe350d96b16110528886069  londinium-mp3/directions/11.mp3
+          78240260737de53c5e96c44785a93d2605b1b1be04f3386195cf510d1b4c1f31  londinium-mp3/directions/12.mp3
+          44132728c4bb540d3630112787a237ba1fbcb6af1c7e3d6ae75a0120f51cff4b  londinium-mp3/directions/13.mp3
+          818a50da1d8f650188f06d1002f8fe99623fc7c2194f33429eef6b25c2defb23  londinium-mp3/directions/14.mp3
+          bafc10200514c538bc77d77ca0eb1d35e4358b79f92f144d9792a47e497463e4  londinium-mp3/directions/15.mp3
+          bb5a559a5ef961c3e09b9d2f9b17d37d9ce0cc79cfdf95c9c68049e1c9c8d202  londinium-mp3/directions/16.mp3
+          4b7ff6f7d1b1975738d4ebe2b7f03866981bda0c5f607242ab0817db47662cc7  londinium-mp3/directions/17.mp3
+          5b5058b460da187deaff36e889a919912684a09c036f61d76c93f27cb0244ae9  londinium-mp3/directions/18.mp3
+          FILES
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f -- londinium-mp3
+          git commit -m 'Include verified Londinium narration and spoken directions'
+          git push origin HEAD:refs/heads/londinium-v11-ready
